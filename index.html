@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级相册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .video-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .cover {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .title {
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 8px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 30px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+        }
+
+        @media (max-width: 768px) {
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            
+            .cover {
+                height: 100px;
+            }
+            
+            .title {
+                font-size: 14px;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>班级相册</h1>
+    <div class="video-grid" id="videoGrid">
+        <!-- 视频项将通过JavaScript动态生成 -->
+    </div>
+
+    <div id="videoModal" class="modal">
+        <span class="close">×</span>
+        <div class="modal-content">
+            <video id="modalVideo" controls>
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // 视频数据数组，实际使用时可以动态加载
+        const videos = [
+            { id: 1, title: "运动会精彩瞬间", cover: "images/covers/sports.jpg", src: "videos/sports.mp4" },
+            { id: 2, title: "班级春游记录", cover: "images/covers/spring.jpg", src: "videos/spring.mp4" },
+            { id: 3, title: "毕业典礼回顾", cover: "images/covers/graduation.jpg", src: "videos/graduation.mp4" },
+            { id: 4, title: "实验室探索", cover: "images/covers/lab.jpg", src: "videos/lab.mp4" },
+            { id: 5, title: "艺术节表演", cover: "images/covers/art.jpg", src: "videos/art.mp4" },
+            { id: 6, title: "圣诞联欢会", cover: "images/covers/christmas.jpg", src: "videos/christmas.mp4" }
+        ];
+
+        // 获取DOM元素
+        const videoGrid = document.getElementById('videoGrid');
+        const modal = document.getElementById('videoModal');
+        const modalVideo = document.getElementById('modalVideo');
+        const closeBtn = document.querySelector('.close');
+
+        // 生成视频网格
+        function renderVideoGrid() {
+            videoGrid.innerHTML = '';
+            videos.forEach(video => {
+                const item = document.createElement('div');
+                item.className = 'video-item';
+                item.innerHTML = `
+                    <img class="cover" src="${video.cover}" alt="${video.title}">
+                    <div class="title">${video.title}</div>
+                `;
+                item.addEventListener('click', () => openModal(video.src));
+                videoGrid.appendChild(item);
+            });
+        }
+
+        // 打开模态框并播放视频
+        function openModal(src) {
+            // 处理微信浏览器兼容性
+            if (typeof WeixinJSBridge !== "undefined") {
+                // 微信浏览器环境
+                document.addEventListener("WeixinJSBridgeReady", function() {
+                    modalVideo.src = src;
+                    modalVideo.play();
+                }, false);
+            } else {
+                // 普通浏览器环境
+                modalVideo.src = src;
+            }
+            
+            modal.style.display = 'flex';
+            // 确保视频在显示后再尝试播放
+            setTimeout(() => {
+                modalVideo.play().catch(e => console.log("播放被阻止:", e));
+            }, 100);
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            modalVideo.pause();
+            modalVideo.src = '';
+            modal.style.display = 'none';
+        }
+
+        // 事件监听器
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // ESC键关闭模态框
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 初始化页面
+        renderVideoGrid();
+    </script>
+</body>
+</html>
